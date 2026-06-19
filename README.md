@@ -131,4 +131,3 @@ npm start
 
 ## 🔐 Ringkasan Aturan Keamanan Database
 Rincian batasan ketat pencegahan serangan (*The Dirty Dozen Exploit Payloads*) didokumentasikan secara rinci di dalam file `security_spec.md` dan diuji secara berkala dengan aturan yang dideklarasikan pada file `firestore.rules`.
-# sigup

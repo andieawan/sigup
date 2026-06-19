@@ -6,7 +6,8 @@ data class Pengguna(
     val id: Int,
     val username: String,
     val nama: String,
-    val role: String
+    val role: String,
+    val token: String? = null
 )
 
 data class LoginRequest(

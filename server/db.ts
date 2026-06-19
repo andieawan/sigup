@@ -547,6 +547,21 @@ export async function initializeDatabase() {
       await dbRun("INSERT INTO pengguna (username, password, nama, role) VALUES ('guru', ?, 'Guru Pintar SMK Ibu', 'guru')", [guruPass]);
     }
 
+    // Migrate any existing plaintext passwords inside the database
+    try {
+      const users = await dbAll('SELECT id, password FROM pengguna');
+      for (const u of users) {
+        const isBcryptHashed = /^\$2[ayb]\$\d+\$[./A-Za-z0-9]{53}$/.test(u.password);
+        if (!isBcryptHashed) {
+          console.log(`Migrating plaintext password to bcrypt hash for user ID: ${u.id}`);
+          const secureHash = bcrypt.hashSync(u.password, 10);
+          await dbRun('UPDATE pengguna SET password = ? WHERE id = ?', [secureHash, u.id]);
+        }
+      }
+    } catch (migError) {
+      console.error('Plaintext password migration failed:', migError);
+    }
+
     // Check if classes table is empty to insert initial seeds
     const classCount = await dbGet<{ count: number }>('SELECT COUNT(*) as count FROM kelas');
     if (classCount && classCount.count === 0) {

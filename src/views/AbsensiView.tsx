@@ -35,6 +35,19 @@ export default function AbsensiView({
   selectedClassId,
   onClassChange,
 }: AbsensiViewProps) {
+  const getAuthHeader = () => {
+    try {
+      const saved = sessionStorage.getItem('sigup_user');
+      if (saved) {
+        const u = JSON.parse(saved);
+        if (u && u.token) {
+          return { 'Authorization': `Bearer ${u.token}` };
+        }
+      }
+    } catch (_) {}
+    return {};
+  };
+
   const [students, setStudents] = useState<Siswa[]>([]);
   const [loadingStudents, setLoadingStudents] = useState<boolean>(false);
   const [attendanceStatuses, setAttendanceStatuses] = useState<Record<string, 'Hadir' | 'Izin' | 'Sakit' | 'Alfa'>>({});
@@ -65,7 +78,7 @@ export default function AbsensiView({
     setLoadingStudents(true);
     setSaveStatus({ type: '', message: '' });
     try {
-      const res = await fetch(`/api/siswa/${classId}`);
+      const res = await fetch(`/api/siswa/${classId}`, { headers: getAuthHeader() });
       if (res.ok) {
         const data: Siswa[] = await res.json();
         const activeStudents = data.filter(s => s.status_aktif !== 0);
@@ -88,7 +101,7 @@ export default function AbsensiView({
   const loadHistory = async (classId: number, targetDate?: string) => {
     setLoadingHistory(true);
     try {
-      const res = await fetch(`/api/absensi-history/${classId}`);
+      const res = await fetch(`/api/absensi-history/${classId}`, { headers: getAuthHeader() });
       if (res.ok) {
         const rawData = await res.json();
         const data = rawData.map((h: any) => ({ ...h, tanggal: h.tanggal ? h.tanggal.replace(/\//g, '-') : '' }));
@@ -100,7 +113,7 @@ export default function AbsensiView({
         if (existing) {
           setIsEditingSession(true);
           setEditingSessionId(existing.id);
-          const detailRes = await fetch(`/api/absensi-detail/${existing.id}`);
+          const detailRes = await fetch(`/api/absensi-detail/${existing.id}`, { headers: getAuthHeader() });
           if (detailRes.ok) {
             const detailData = await detailRes.json();
             const statusMap: Record<string, 'Hadir' | 'Izin' | 'Sakit' | 'Alfa'> = {};
@@ -131,7 +144,7 @@ export default function AbsensiView({
       setIsEditingSession(true);
       setEditingSessionId(existing.id);
       try {
-        const res = await fetch(`/api/absensi-detail/${existing.id}`);
+        const res = await fetch(`/api/absensi-detail/${existing.id}`, { headers: getAuthHeader() });
         if (res.ok) {
           const data = await res.json();
           const statusMap: Record<string, 'Hadir' | 'Izin' | 'Sakit' | 'Alfa'> = {};
@@ -191,7 +204,8 @@ export default function AbsensiView({
       const response = await fetch('/api/absensi', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
         },
         body: JSON.stringify({
           kelas_id: selectedClassId,
@@ -229,7 +243,7 @@ export default function AbsensiView({
     setSelectedHistorySession(session);
     setLoadingDetails(true);
     try {
-      const res = await fetch(`/api/absensi-detail/${session.id}`);
+      const res = await fetch(`/api/absensi-detail/${session.id}`, { headers: getAuthHeader() });
       if (res.ok) {
         const data = await res.json();
         setHistoryDetails(data);

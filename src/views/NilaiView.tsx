@@ -35,6 +35,19 @@ export default function NilaiView({
   selectedClassId,
   onClassChange,
 }: NilaiViewProps) {
+  const getAuthHeader = () => {
+    try {
+      const saved = sessionStorage.getItem('sigup_user');
+      if (saved) {
+        const u = JSON.parse(saved);
+        if (u && u.token) {
+          return { 'Authorization': `Bearer ${u.token}` };
+        }
+      }
+    } catch (_) {}
+    return {};
+  };
+
   const [students, setStudents] = useState<Siswa[]>([]);
   const [loadingStudents, setLoadingStudents] = useState<boolean>(false);
   const [activityName, setActivityName] = useState<string>('Ulangan Harian 1');
@@ -77,7 +90,7 @@ export default function NilaiView({
     setLoadingStudents(true);
     setSaveStatus({ type: '', message: '' });
     try {
-      const res = await fetch(`/api/siswa/${classId}`);
+      const res = await fetch(`/api/siswa/${classId}`, { headers: getAuthHeader() });
       if (res.ok) {
         const data: Siswa[] = await res.json();
         const activeStudents = data.filter(s => s.status_aktif !== 0);
@@ -103,7 +116,7 @@ export default function NilaiView({
   const loadHistory = async (classId: number) => {
     setLoadingHistory(true);
     try {
-      const res = await fetch(`/api/nilai-history/${classId}`);
+      const res = await fetch(`/api/nilai-history/${classId}`, { headers: getAuthHeader() });
       if (res.ok) {
         const rawData = await res.json();
         const data = rawData.map((record: any) => ({ ...record, tanggal: record.tanggal ? record.tanggal.replace(/\//g, '-') : '' }));
@@ -162,7 +175,8 @@ export default function NilaiView({
       const response = await fetch('/api/nilai', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
         },
         body: JSON.stringify({
           kelas_id: selectedClassId,
@@ -201,7 +215,7 @@ export default function NilaiView({
     setLoadingDetails(true);
     setIsEditing(false); // Reset edit state on switch
     try {
-      const res = await fetch(`/api/nilai-detail/${session.id}`);
+      const res = await fetch(`/api/nilai-detail/${session.id}`, { headers: getAuthHeader() });
       if (res.ok) {
         const data = await res.json();
         setHistoryDetails(data);
@@ -245,7 +259,8 @@ export default function NilaiView({
       const response = await fetch(`/api/nilai/${selectedHistorySession.id}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
         },
         body: JSON.stringify({
           nama_aktivitas: editActivityName.trim(),
@@ -260,7 +275,7 @@ export default function NilaiView({
         if (selectedClassId) {
           loadHistory(selectedClassId);
           // Reload fresh details
-          const resDetail = await fetch(`/api/nilai-detail/${selectedHistorySession.id}`);
+          const resDetail = await fetch(`/api/nilai-detail/${selectedHistorySession.id}`, { headers: getAuthHeader() });
           if (resDetail.ok) {
             const freshDetails = await resDetail.json();
             setHistoryDetails(freshDetails);

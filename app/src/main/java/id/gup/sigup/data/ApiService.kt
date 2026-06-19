@@ -81,6 +81,7 @@ interface ApiService {
     companion object {
         private var instance: ApiService? = null
         private var currentBaseUrl: String? = null
+        var tokenProvider: () -> String? = { null }
 
         private fun sanitizeUrl(url: String): String {
             var trimmed = url.trim()
@@ -101,8 +102,22 @@ interface ApiService {
             val cleanUrl = sanitizeUrl(baseUrl)
             synchronized(this) {
                 if (instance == null || currentBaseUrl != cleanUrl) {
+                    val okHttpClient = okhttp3.OkHttpClient.Builder()
+                        .addInterceptor { chain ->
+                            val original = chain.request()
+                            val requestBuilder = original.newBuilder()
+                            tokenProvider()?.let { token ->
+                                if (token.isNotBlank()) {
+                                    requestBuilder.header("Authorization", "Bearer $token")
+                                }
+                            }
+                            chain.proceed(requestBuilder.build())
+                        }
+                        .build()
+
                     val retrofit = Retrofit.Builder()
                         .baseUrl(cleanUrl)
+                        .client(okHttpClient)
                         .addConverterFactory(GsonConverterFactory.create())
                         .build()
                     instance = retrofit.create(ApiService::class.java)

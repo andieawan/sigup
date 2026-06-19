@@ -189,6 +189,7 @@ fun MainScreenHost(
 
     // Execute Initial Load
     LaunchedEffect(currentUser, serverUrl) {
+        id.gup.sigup.data.ApiService.tokenProvider = { currentUser?.token }
         if (currentUser != null) {
             loadDashboardData()
         }

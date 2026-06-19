@@ -19,7 +19,7 @@ export default function App() {
   });
 
   const [currentUser, setCurrentUser] = useState<Pengguna | null>(() => {
-    const saved = localStorage.getItem('sigup_user');
+    const saved = sessionStorage.getItem('sigup_user');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -114,7 +114,7 @@ export default function App() {
       <LoginView
         onLoginSuccess={(user) => {
           setCurrentUser(user);
-          localStorage.setItem('sigup_user', JSON.stringify(user));
+          sessionStorage.setItem('sigup_user', JSON.stringify(user));
         }}
       />
     );
@@ -162,7 +162,7 @@ export default function App() {
           <button
             onClick={() => {
               setCurrentUser(null);
-              localStorage.removeItem('sigup_user');
+              sessionStorage.removeItem('sigup_user');
               setCurrentTab('beranda');
             }}
             id="header-logout-btn"

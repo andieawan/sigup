@@ -4,7 +4,11 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'sigup-super-secret-key-2026';
+
+if (!process.env.JWT_SECRET) {
+  throw new Error("FATAL: JWT_SECRET environment variable is missing! Server crash prevented startup.");
+}
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Helper to check if a string is a bcrypt hash
 function isBcryptHash(str: string): boolean {
@@ -58,6 +62,43 @@ router.use('/admin', async (req, res, next) => {
     return res.status(401).json({ error: 'Sesi kedaluwarsa atau token tidak valid. Harap login kembali.' });
   }
 });
+
+// Middleware to authenticate general users using JWT
+async function authenticateToken(req: any, res: any, next: any) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Akses ditolak: Token autentikasi tidak ditemukan. Harap login kembali.' });
+  }
+
+  const token = authHeader.split(' ')[1];
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { id: number; username: string; role: string };
+    
+    const user = await dbGet<{ id: number; role: string }>(
+      'SELECT id, role FROM pengguna WHERE id = ?',
+      [decoded.id]
+    );
+
+    if (!user) {
+      return res.status(401).json({ error: 'Akses ditolak: Pengguna tidak ditemukan.' });
+    }
+
+    req.user = decoded;
+    next();
+  } catch (error: any) {
+    return res.status(401).json({ error: 'Sesi kedaluwarsa atau token tidak valid. Harap login kembali.' });
+  }
+}
+
+// Apply authentication middleware to absensi and nilai endpoints
+router.use('/absensi', authenticateToken);
+router.use('/absensi-history', authenticateToken);
+router.use('/absensi-detail', authenticateToken);
+router.use('/nilai', authenticateToken);
+router.use('/nilai-history', authenticateToken);
+router.use('/nilai-detail', authenticateToken);
 
 
 // 1. Get List of Kelas
