@@ -1,0 +1,141 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Custom interactive themes */
+.theme-light {
+  --bg-main: #f1f5f9; /* slate-100 */
+  --bg-panel: #ffffff; /* white */
+  --bg-panel-hover: #f8fafc; /* slate-50 */
+  --bg-input: #ffffff;
+  --border-color: #cbd5e1; /* slate-300 */
+  --primary-color: #2563eb; /* blue-600 */
+  --primary-hover: #1d4ed8; /* blue-700 */
+  --primary-light: rgba(37, 99, 235, 0.08);
+  --primary-border: rgba(37, 99, 235, 0.25);
+  --text-main: #1f2937; /* gray-800 */
+  --text-muted: #4b5563; /* gray-600 */
+}
+
+/* Apply overrides conditionally to children of theme roots */
+.theme-light {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+}
+
+.theme-light .bg-\[\#0b0e14\] {
+  background-color: var(--bg-main) !important;
+}
+
+.theme-light .bg-\[\#161b22\] {
+  background-color: var(--bg-panel) !important;
+}
+
+.theme-light .bg-\[\#0f1219\] {
+  background-color: var(--bg-panel) !important;
+}
+
+/* Overriding header and navbar explicitly */
+.theme-light header.bg-\[\#0f1219\],
+.theme-light nav.bg-\[\#0f1219\] {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Input, select, textarea overrides */
+.theme-light input,
+.theme-light select,
+.theme-light textarea {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.theme-light select option {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+/* List/Modal containers and backgrounds */
+.theme-light .bg-slate-900,
+.theme-light .bg-slate-950,
+.theme-light .bg-\[\#121620\] {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+/* Text overrides in Light Mode */
+.theme-light .text-slate-100,
+.theme-light .text-slate-200,
+.theme-light .text-slate-300,
+.theme-light .text-slate-350,
+.theme-light .text-white {
+  color: var(--text-main) !important;
+}
+
+.theme-light .text-slate-400,
+.theme-light .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+.theme-light .border-slate-800,
+.theme-light .border-slate-850,
+.theme-light .border-slate-700 {
+  border-color: var(--border-color) !important;
+}
+
+/* High Contrast state adjustments */
+.theme-light .text-emerald-400 {
+  color: #059669 !important;
+}
+.theme-light .text-rose-400,
+.theme-light .text-rose-450 {
+  color: #dc2626 !important;
+}
+.theme-light .text-amber-400 {
+  color: #d97706 !important;
+}
+
+/* Solid Blue elements */
+.theme-light .bg-blue-600 {
+  background-color: var(--primary-color) !important;
+}
+
+.theme-light .hover\:bg-blue-500:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+.theme-light .text-blue-400 {
+  color: var(--primary-color) !important;
+}
+
+.theme-light .border-blue-500\/30,
+.theme-light .border-blue-500\/20 {
+  border-color: var(--primary-border) !important;
+}
+
+.theme-light .bg-blue-900\/30,
+.theme-light .bg-blue-900\/40,
+.theme-light .bg-blue-600\/20 {
+  background-color: var(--primary-light) !important;
+  color: var(--primary-color) !important;
+}
+
+/* Nav overrides */
+.theme-light nav .text-slate-400 {
+  color: #6b7280 !important;
+}
+.theme-light nav .text-blue-400 {
+  color: #2563eb !important;
+}
+.theme-light nav .bg-blue-600\/10 {
+  background-color: rgba(37, 99, 235, 0.1) !important;
+}
+
+/* Standard Dark Theme values are the default CSS bindings. theme-light overrides standard tags. */
+
+

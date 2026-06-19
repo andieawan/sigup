@@ -1,0 +1,8 @@
+{
+  "name": "Apk SiGup - Sistem Guru Pintar",
+  "description": "Aplikasi Manajemen Absensi dan Nilai Sekolah Khusus Guru dengan KKM Pintar, Import CSV, dan Sinkronisasi Offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
